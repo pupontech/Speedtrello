@@ -7,6 +7,25 @@ description: Query the local Speedtrello cache of Trello boards, cards, due item
 
 Speedtrello caches Trello boards in a local SQLite FTS5 database and reads from Trello with HTTP GET requests only. Answer questions from the cache with the CLI. Do not call the Trello API directly.
 
+## Verify after install
+
+After installing `speedtrello` (or when asked to check if it is working), run these read-only checks and report board/card counts, API auth status, and task state:
+
+```powershell
+speedtrello auth --check
+speedtrello status
+speedtrello list --max 3
+Get-ScheduledTask -TaskName SpeedtrelloSync -ErrorAction SilentlyContinue | Select-Object TaskName, State
+```
+
+What good looks like:
+- `speedtrello auth --check` prints `Credentials: configured` and `Trello API: ok (<N> open boards visible)`.
+- `speedtrello status` shows non-zero `Boards` and `Cards` with recent `last_synced` timestamps.
+- `speedtrello list --max 3` returns compact pipe-delimited rows from the local SQLite cache.
+- `SpeedtrelloSync` shows `Ready` on Windows (optional if running manual syncs).
+
+If `speedtrello` is not found on `PATH`, run `pip install -e <repo-path>`. If credentials are missing or rejected, have the operator run `speedtrello auth` with a `scope=read` Trello token (never echo or print the key/token). If `Cards: 0`, run `speedtrello sync --all-boards --reconcile` and `speedtrello install-sync --interval 5`.
+
 ## Workflow
 
 1. Check the cache: run `speedtrello status`. Look at board and card counts, credential source, and last sync time.
