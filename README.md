@@ -4,6 +4,21 @@ Speedtrello is a command line tool that caches Trello boards, lists, and cards i
 
 The package uses the Python standard library only. Requirements: Python 3.10 or newer. Supported systems: Windows, Linux, macOS.
 
+## Benchmarks
+
+Measured on Windows 11 against two live Trello boards totaling 1,162 open cards and 205 lists (4.0 MB local SQLite FTS5 cache):
+
+| Operation | Live REST API script | `speedtrello` (local SQLite FTS5) | Network calls |
+|---|---:|---:|---:|
+| List cards on main board | 1,363 ms | **308 ms** (4.4x faster) | 0 |
+| Full-text search across all boards, descriptions, checklists, and comments | n/a (requires per-card fetches) | **331 ms** | 0 |
+| Open one card with checklists and comments | n/a | **268 ms** | 0 |
+| Cards due within 7 days (`due --days 7`) | n/a | **240 ms** | 0 |
+| Initial full sync + reconcile (2 boards, 1,162 cards) | n/a | 7.2 s (one-time) | 8 GETs |
+| Incremental delta sync (both boards) | n/a | 2.4 s (background task) | 2 GETs |
+
+Because incremental sync runs in the background every 5 minutes via `install-sync`, interactive agent searches, deadline checks, and card opens run locally with zero HTTP round-trips.
+
 ## Read-only token setup
 
 1. Open https://trello.com/app-key and copy the API key.
