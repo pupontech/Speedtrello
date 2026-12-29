@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Local Speedtrello data files (if placed inside the repo)
+*.db
+*.db-wal
+*.db-shm
+creds.dpapi
+creds.json
+creds.dpapi.tmp
+creds.json.tmp
+row_index.json
+row_index.tmp
+.commandcode/
